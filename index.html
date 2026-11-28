@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Fake Review Detection System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <!-- Top Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900 tracking-tight">AI Fake Review Detector</h1>
+        <p class="text-xs text-slate-500">NLP-Powered E-Commerce Review Authenticity & Audit Platform</p>
+      </div>
+      <span class="px-3 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
+        Model Accuracy: 88.97%
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 space-y-8">
+
+    <!-- Top Grid: Single Review Checker & Batch CSV Scanner -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- US-02: Single Review Authenticity Analysis -->
+      <section class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-semibold text-slate-900">Single Review Analysis</h2>
+            <span class="text-xs text-slate-400">US-02</span>
+          </div>
+          <p class="text-sm text-slate-500 mb-4">Paste an e-commerce product review below to verify authenticity in real time.</p>
+
+          <textarea id="reviewInput" rows="5"
+            class="w-full p-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            placeholder="Example: Best product ever!! Works like magic, 100% recommend buying right now..."></textarea>
+
+          <div class="flex items-center justify-between mt-3">
+            <span id="wordCount" class="text-xs text-slate-400">0 / 1000 words</span>
+            <div class="space-x-2">
+              <button onclick="clearSingle()" class="px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+                Clear
+              </button>
+              <button onclick="analyzeSingle()" id="analyzeBtn"
+                class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
+                Analyze Review
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Box -->
+        <div id="singleResult" class="hidden mt-5 p-4 rounded-lg border">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-wider font-semibold text-slate-500">Classification Result</p>
+              <p id="resultLabel" class="text-lg font-bold mt-0.5"></p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs uppercase tracking-wider font-semibold text-slate-500">Confidence</p>
+              <p id="resultConfidence" class="text-lg font-bold text-slate-900 mt-0.5"></p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-200/70">
+            <p class="text-xs font-medium text-slate-600 mb-1.5">Key Linguistic Triggers:</p>
+            <div id="triggerTags" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+        <p id="singleError" class="hidden mt-3 text-xs text-red-600 font-medium"></p>
+      </section>
+
+      <!-- US-03: Bulk Product Review Scanning -->
+      <section class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-semibold text-slate-900">Bulk CSV Review Scanner</h2>
+            <span class="text-xs text-slate-400">US-03</span>
+          </div>
+          <p class="text-sm text-slate-500 mb-4">
+            Upload a <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">.csv</code> file containing a <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">review</code> or <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">text</code> column (up to 200 rows).
+          </p>
+
+          <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition">
+            <div class="text-center px-4">
+              <p class="text-sm font-medium text-slate-700" id="fileNameDisplay">Click to choose CSV file</p>
+              <p class="text-xs text-slate-400 mt-1">Supports CSV files with 'review', 'text', or 'text_' column</p>
+            </div>
+            <input id="csvFileInput" type="file" accept=".csv" class="hidden" onchange="updateFileName()" />
+          </label>
+
+          <div class="mt-3 flex justify-end">
+            <button onclick="analyzeBatch()" id="batchBtn"
+              class="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-sm transition">
+              Scan Batch CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Batch Summary -->
+        <div id="batchSummary" class="hidden mt-5 p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-white p-2.5 rounded border border-slate-200">
+              <p class="text-xs text-slate-500">Total Scanned</p>
+              <p id="batchTotal" class="text-base font-bold text-slate-900">0</p>
+            </div>
+            <div class="bg-white p-2.5 rounded border border-emerald-200">
+              <p class="text-xs text-emerald-600">Genuine</p>
+              <p id="batchGenuine" class="text-base font-bold text-emerald-700">0</p>
+            </div>
+            <div class="bg-white p-2.5 rounded border border-rose-200">
+              <p class="text-xs text-rose-600">Fake / Deceptive</p>
+              <p id="batchFake" class="text-base font-bold text-rose-700">0</p>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs text-slate-600 mb-1">
+              <span>Deceptive Review Ratio</span>
+              <span id="batchRatioText" class="font-semibold">0%</span>
+            </div>
+            <div class="w-full bg-emerald-200 h-2 rounded-full overflow-hidden">
+              <div id="batchRatioBar" class="bg-rose-600 h-2" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <p id="batchError" class="hidden mt-3 text-xs text-red-600 font-medium"></p>
+      </section>
+    </div>
+
+    <!-- Batch Results Table (Hidden until CSV uploaded) -->
+    <section id="batchTableSection" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+      <h3 class="text-base font-semibold text-slate-900 mb-3">Batch Scan Breakdown</h3>
+      <div class="overflow-x-auto max-h-72">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-2.5 px-3">#</th>
+              <th class="py-2.5 px-3">Review Snippet</th>
+              <th class="py-2.5 px-3">Verdict</th>
+              <th class="py-2.5 px-3">Confidence</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- US-04: Recent Audit Logs & Export -->
+    <section class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Recent Scan Audit Logs</h2>
+          <p class="text-xs text-slate-500">Persisted SQLite history of analyzed reviews (US-04)</p>
+        </div>
+        <button onclick="exportLogsCSV()"
+          class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition">
+          Export Audit CSV
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-2.5 px-3">Timestamp</th>
+              <th class="py-2.5 px-3">Review Excerpt</th>
+              <th class="py-2.5 px-3">Prediction</th>
+              <th class="py-2.5 px-3">Confidence</th>
+              <th class="py-2.5 px-3">Trigger Words</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-xs text-slate-400">No scans recorded yet. Analyze a review above to populate logs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let currentLogs = [];
+
+    // Live word counter
+    document.getElementById("reviewInput").addEventListener("input", function () {
+      const words = this.value.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById("wordCount").textContent = `${words} / 1000 words`;
+    });
+
+    function clearSingle() {
+      document.getElementById("reviewInput").value = "";
+      document.getElementById("wordCount").textContent = "0 / 1000 words";
+      document.getElementById("singleResult").classList.add("hidden");
+      document.getElementById("singleError").classList.add("hidden");
+    }
+
+    async function analyzeSingle() {
+      const text = document.getElementById("reviewInput").value;
+      const errEl = document.getElementById("singleError");
+      const resBox = document.getElementById("singleResult");
+      const btn = document.getElementById("analyzeBtn");
+
+      errEl.classList.add("hidden");
+      btn.textContent = "Analyzing...";
+      btn.disabled = true;
+
+      try {
+        const response = await fetch("/api/analyze-single", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ review_text: text })
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          errEl.textContent = data.error || "Error analyzing review.";
+          errEl.classList.remove("hidden");
+          resBox.classList.add("hidden");
+        } else {
+          resBox.classList.remove("hidden", "bg-rose-50", "border-rose-200", "bg-emerald-50", "border-emerald-200");
+          const labelEl = document.getElementById("resultLabel");
+
+          if (data.is_fake) {
+            resBox.classList.add("bg-rose-50", "border-rose-200");
+            labelEl.className = "text-lg font-bold mt-0.5 text-rose-700";
+          } else {
+            resBox.classList.add("bg-emerald-50", "border-emerald-200");
+            labelEl.className = "text-lg font-bold mt-0.5 text-emerald-700";
+          }
+
+          labelEl.textContent = data.prediction;
+          document.getElementById("resultConfidence").textContent = `${data.confidence}%`;
+
+          const triggersContainer = document.getElementById("triggerTags");
+          triggersContainer.innerHTML = "";
+          (data.triggers || []).forEach(word => {
+            const span = document.createElement("span");
+            span.className = "px-2 py-0.5 text-xs font-medium bg-white border border-slate-300 rounded text-slate-700";
+            span.textContent = word;
+            triggersContainer.appendChild(span);
+          });
+
+          loadAuditLogs();
+        }
+      } catch (err) {
+        errEl.textContent = "Server connection failed.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.textContent = "Analyze Review";
+        btn.disabled = false;
+      }
+    }
+
+    function updateFileName() {
+      const input = document.getElementById("csvFileInput");
+      const label = document.getElementById("fileNameDisplay");
+      label.textContent = input.files.length ? input.files[0].name : "Click to choose CSV file";
+    }
+
+    async function analyzeBatch() {
+      const input = document.getElementById("csvFileInput");
+      const errEl = document.getElementById("batchError");
+      const btn = document.getElementById("batchBtn");
+
+      errEl.classList.add("hidden");
+      if (!input.files.length) {
+        errEl.textContent = "Please select a .csv file first.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", input.files[0]);
+
+      btn.textContent = "Scanning...";
+      btn.disabled = true;
+
+      try {
+        const response = await fetch("/api/analyze-batch", {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          errEl.textContent = data.error || "Batch scan failed.";
+          errEl.classList.remove("hidden");
+        } else {
+          document.getElementById("batchSummary").classList.remove("hidden");
+          document.getElementById("batchTotal").textContent = data.total;
+          document.getElementById("batchGenuine").textContent = data.genuine_count;
+          document.getElementById("batchFake").textContent = data.fake_count;
+          document.getElementById("batchRatioText").textContent = `${data.fake_percentage}% Fake`;
+          document.getElementById("batchRatioBar").style.width = `${data.fake_percentage}%`;
+
+          const tbody = document.getElementById("batchTableBody");
+          tbody.innerHTML = "";
+          data.results.forEach(item => {
+            const badge = item.is_fake
+              ? `<span class="px-2 py-0.5 text-xs font-semibold bg-rose-100 text-rose-700 rounded">Deceptive / Fake</span>`
+              : `<span class="px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded">Genuine</span>`;
+            tbody.innerHTML += `
+              <tr>
+                <td class="py-2 px-3 text-xs text-slate-500">${item.row}</td>
+                <td class="py-2 px-3 text-xs text-slate-700">${item.review}</td>
+                <td class="py-2 px-3">${badge}</td>
+                <td class="py-2 px-3 text-xs font-medium">${item.confidence}%</td>
+              </tr>`;
+          });
+          document.getElementById("batchTableSection").classList.remove("hidden");
+        }
+      } catch (err) {
+        errEl.textContent = "Server error during batch upload.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.textContent = "Scan Batch CSV";
+        btn.disabled = false;
+      }
+    }
+
+    async function loadAuditLogs() {
+      try {
+        const res = await fetch("/api/logs");
+        currentLogs = await res.json();
+        const tbody = document.getElementById("logsTableBody");
+
+        if (!currentLogs.length) return;
+
+        tbody.innerHTML = "";
+        currentLogs.forEach(log => {
+          const isFake = log.prediction.includes("Fake");
+          const badge = isFake
+            ? `<span class="px-2 py-0.5 text-xs font-semibold bg-rose-100 text-rose-700 rounded">${log.prediction}</span>`
+            : `<span class="px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded">${log.prediction}</span>`;
+
+          tbody.innerHTML += `
+            <tr>
+              <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${log.scanned_at}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-700 max-w-md truncate">${log.review_text}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
+              <td class="py-2.5 px-3 text-xs font-medium">${log.confidence}%</td>
+              <td class="py-2.5 px-3 text-xs text-slate-500">${log.triggers || "-"}</td>
+            </tr>`;
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function exportLogsCSV() {
+      if (!currentLogs.length) {
+        alert("No audit logs available to export yet.");
+        return;
+      }
+      const headers = ["Timestamp", "Review", "Prediction", "Confidence", "Triggers"];
+      const rows = currentLogs.map(l => [
+        `"${l.scanned_at}"`,
+        `"${l.review_text.replace(/"/g, '""')}"`,
+        `"${l.prediction}"`,
+        l.confidence,
+        `"${l.triggers}"`
+      ]);
+      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "fake_review_audit_report.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Load existing logs on page start
+    loadAuditLogs();
+  </script>
+</body>
+</html>
