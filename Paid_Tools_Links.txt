@@ -1,0 +1,18 @@
+PAID TOOLS AND SERVICES DECLARATION
+Project: AI-Powered Fake Review Detection System (CSC-302 Software Engineering)
+
+No paid or premium subscriptions were purchased for this project. All development frameworks, machine learning libraries, and databases used are free and open-source. 
+
+Below are the external cloud/web platforms used on their Free Tier for project management and documentation:
+
+1. Trello (Agile Kanban Project Management — Free Tier)
+   - Official Link: https://trello.com
+   - Project Board Link: https://trello.com/b/3PV105Gz/ai-powered-fake-review-detection-system
+
+2. Kaggle (Dataset Source — Free Tier)
+   - Official Link: https://www.kaggle.com
+   - Dataset Link: https://www.kaggle.com/datasets/mexwell/fake-reviews-dataset
+
+3. GitHub (Source Code Hosting — Free Tier)
+   - Official Link: https://github.com
+   - Repository Link: [Paste your GitHub Repository URL here before final push]
